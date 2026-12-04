@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>B Block IndoorNav - Smart Indoor Navigation</title>
+  <meta name="description" content="B Block Engineering Building — smart indoor navigation with real-time room finder, A* pathfinding across 4 floors, and QR position anchoring." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- QRCode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <!-- jsQR (camera QR scanner) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <!-- Firebase (optional — disabled by default) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" defer></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ======================================================
+     1. APP SPLASH / INTRO SCREEN (Real-World App Launch)
+====================================================== -->
+<div id="app-splash-screen" class="splash-screen-overlay">
+  <div class="splash-ambient-glow"></div>
+  <div class="splash-grid-pattern"></div>
+  
+  <div class="splash-card">
+    <div class="splash-logo-container">
+      <div class="splash-glow-ring ring-outer"></div>
+      <div class="splash-glow-ring ring-inner"></div>
+      <div class="splash-logo-circle">
+        <img src="logo.png" alt="IndoorNav Brand Logo" class="splash-logo-img" />
+      </div>
+    </div>
+
+    <div class="splash-text-container">
+      <div class="splash-badge-pill">
+        <i data-lucide="sparkles"></i> AIKTC CAMPUS COMPANION
+      </div>
+      <h1 class="splash-app-title">Indoor<span>Nav</span></h1>
+      <p class="splash-tagline">B-Block Smart Indoor Navigation &amp; Student Portal</p>
+    </div>
+
+    <div class="splash-loader-box">
+      <div class="splash-progress-track">
+        <div class="splash-progress-fill" id="splash-progress-fill"></div>
+      </div>
+      <div class="splash-status-row">
+        <span class="splash-status-dot"></span>
+        <span class="splash-status-msg" id="splash-status-msg">Initializing campus map engine...</span>
+      </div>
+    </div>
+
+    <button type="button" class="splash-skip-action" onclick="dismissSplashScreen()" title="Skip animation">
+      <span>Skip</span> <i data-lucide="arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ======================================================
+     2. STUDENT REGISTRATION & LOGIN SCREEN (Phase 2)
+====================================================== -->
+<div id="auth-screen" class="auth-screen-overlay" style="display: none;">
+  <div class="auth-ambient-blur"></div>
+  <div class="auth-panel-container">
+    
+    <!-- Top Campus Header -->
+    <div class="auth-header-card">
+      <div class="auth-brand-flex">
+        <div class="auth-logo-box">
+          <img src="logo.png" alt="IndoorNav" />
+        </div>
+        <div class="auth-titles">
+          <h2>Indoor<span>Nav</span></h2>
+          <span class="auth-sub-badge"><i data-lucide="shield-check"></i> AIKTC B-Block Student Portal</span>
+        </div>
+      </div>
+      <p class="auth-intro-desc">Access personalized class routes, real-time timetable alerts &amp; multi-floor navigation.</p>
+    </div>
+
+    <!-- Segmented Tabs: Register / Sign In -->
+    <div class="auth-tab-segment">
+      <button type="button" class="auth-tab-btn active" id="auth-tab-reg" onclick="switchAuthTab('register')">
+        <i data-lucide="user-plus"></i> Student Register
+      </button>
+      <button type="button" class="auth-tab-btn" id="auth-tab-log" onclick="switchAuthTab('login')">
+        <i data-lucide="log-in"></i> Sign In
+      </button>
+      <div class="auth-tab-highlight" id="auth-tab-highlight"></div>
+    </div>
+
+    <!-- REGISTER FORM PANEL -->
+    <div class="auth-form-view active" id="auth-view-register">
+      <form class="auth-form-body" onsubmit="return handleRegisterSubmit(event)">
+        
+        <div class="auth-field-row">
+          <label class="auth-field-label"><i data-lucide="user"></i> Full Student Name</label>
+          <div class="auth-field-box">
+            <input type="text" id="reg-name" placeholder="e.g. Fardeen Khan" required autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="auth-field-grid two-col">
+          <div class="auth-field-row">
+            <label class="auth-field-label"><i data-lucide="hash"></i> Roll No / PRN</label>
+            <div class="auth-field-box">
+              <input type="text" id="reg-roll" placeholder="e.g. 22AIML042" required style="text-transform: uppercase;" autocomplete="off" />
+            </div>
+          </div>
+          <div class="auth-field-row">
+            <label class="auth-field-label"><i data-lucide="graduation-cap"></i> Academic Year</label>
+            <div class="auth-field-box select-wrap">
+              <select id="reg-year">
+                <option value="TE" selected>Third Year (TE)</option>
+                <option value="BE">Final Year (BE)</option>
+                <option value="SE">Second Year (SE)</option>
+                <option value="FE">First Year (FE)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-field-row">
+          <label class="auth-field-label"><i data-lucide="building"></i> Department / Branch</label>
+          <div class="auth-field-box select-wrap">
+            <select id="reg-branch">
+              <option value="AIML" selected>Artificial Intelligence &amp; Machine Learning (AIML)</option>
+              <option value="COMP">Computer Engineering (COMP)</option>
+              <option value="ECS">Electronics &amp; Computer Science (ECS)</option>
+              <option value="CIVIL">Civil Engineering (CIVIL)</option>
+              <option value="MECH">Mechanical Engineering (MECH)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="auth-field-grid two-col">
+          <div class="auth-field-row">
+            <label class="auth-field-label"><i data-lucide="users"></i> Practical Batch</label>
+            <div class="auth-field-box select-wrap">
+              <select id="reg-batch">
+                <option value="B1" selected>Batch 1 (B1)</option>
+                <option value="B2">Batch 2 (B2)</option>
+                <option value="B3">Batch 3 (B3)</option>
+              </select>
+            </div>
+          </div>
+          <div class="auth-field-row">
+            <label class="auth-field-label"><i data-lucide="book-open"></i> MDM Elective</label>
+            <div class="auth-field-box select-wrap">
+              <select id="reg-mdm">
+                <option value="MDM1" selected>MDM 1 (CR B-301)</option>
+                <option value="MDM2">MDM 2 (CR B-302)</option>
+                <option value="MDM3">MDM 3 (CR B-308)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Avatar Selector -->
+        <div class="auth-field-row">
+          <label class="auth-field-label"><i data-lucide="smile"></i> Choose Student Avatar</label>
+          <div class="auth-avatar-picker" id="auth-avatar-picker">
+            <button type="button" class="avatar-chip active" data-avatar="🤖" onclick="selectStudentAvatar('🤖')">🤖</button>
+            <button type="button" class="avatar-chip" data-avatar="👨‍💻" onclick="selectStudentAvatar('👨‍💻')">👨‍💻</button>
+            <button type="button" class="avatar-chip" data-avatar="👩‍💻" onclick="selectStudentAvatar('👩‍💻')">👩‍💻</button>
+            <button type="button" class="avatar-chip" data-avatar="🧠" onclick="selectStudentAvatar('🧠')">🧠</button>
+            <button type="button" class="avatar-chip" data-avatar="🎓" onclick="selectStudentAvatar('🎓')">🎓</button>
+            <button type="button" class="avatar-chip" data-avatar="⚡" onclick="selectStudentAvatar('⚡')">⚡</button>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn primary" id="reg-submit-btn">
+          <span><i data-lucide="check-circle-2"></i> Register &amp; Start Navigation</span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- LOGIN FORM PANEL -->
+    <div class="auth-form-view" id="auth-view-login">
+      <form class="auth-form-body" onsubmit="return handleLoginSubmit(event)">
+        
+        <div class="auth-field-row">
+          <label class="auth-field-label"><i data-lucide="hash"></i> Roll Number / PRN</label>
+          <div class="auth-field-box">
+            <input type="text" id="login-roll-input" placeholder="e.g. 22AIML042" required style="text-transform: uppercase;" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="auth-field-row">
+          <label class="auth-field-label"><i data-lucide="lock"></i> Student PIN / Password</label>
+          <div class="auth-field-box pin-box">
+            <input type="password" id="login-pin-input" placeholder="Default PIN: 1234" value="1234" required />
+            <button type="button" class="btn-pin-toggle" onclick="togglePinVisibility()">
+              <i data-lucide="eye" id="pin-eye-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-field-row auth-remember-row">
+          <label class="auth-checkbox-label">
+            <input type="checkbox" id="login-remember-me" checked />
+            <span class="custom-chk"></span>
+            <span>Remember this device</span>
+          </label>
+        </div>
+
+        <button type="submit" class="auth-submit-btn primary" id="login-submit-btn">
+          <span><i data-lucide="log-in"></i> Sign In &amp; Start Navigation</span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Quick Auto-Fill Demo & Guest Mode Buttons -->
+    <div class="auth-footer-helpers">
+      <button type="button" class="auth-demo-fill-btn" onclick="quickFillDemoAndRegister()">
+        <i data-lucide="sparkles"></i> 1-Click Demo Student (Fardeen • TE AIML B1)
+      </button>
+      <div class="auth-or-divider"><span>OR</span></div>
+      <button type="button" class="auth-guest-link" onclick="continueAsGuestVisitor()">
+        <i data-lucide="compass"></i> Explore Campus as Visitor / Guest
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================================================
+     3. STUDENT DASHBOARD (Phase 3 Hub)
+====================================================== -->
+<div id="student-dashboard" class="student-dashboard-view" style="display: none;">
+  
+  <!-- Dashboard Top Bar -->
+  <header class="dash-topbar">
+    <div class="dash-user-identity" onclick="openStudentProfileModal()" title="View Student ID & Pass">
+      <div class="dash-avatar-badge" id="dash-avatar-badge">🤖</div>
+      <div class="dash-user-text">
+        <div class="dash-greeting-line">
+          <span id="dash-greeting-time">Hello,</span>
+          <strong id="dash-student-firstname">Student</strong>
+        </div>
+        <div class="dash-status-pill">
+          <span class="dash-pulse-dot"></span>
+          <span id="dash-campus-badge">AIKTC B-Block Active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-top-actions">
+      <button class="dash-icon-btn highlight-route-btn" onclick="openRoutePlanner()" title="Route Planner &amp; Search">
+        <i data-lucide="route"></i>
+      </button>
+      <button class="dash-icon-btn" onclick="openIndoorMap()" title="Explore Indoor Map">
+        <i data-lucide="map"></i>
+      </button>
+      <button class="dash-icon-btn" onclick="openTimetableModal()" title="Weekly Timetable">
+        <i data-lucide="calendar"></i>
+      </button>
+      <button class="dash-icon-btn" onclick="openStudentProfileModal()" title="Digital Student Pass">
+        <i data-lucide="id-card"></i>
+      </button>
+      <button class="dash-icon-btn" id="dash-theme-toggle" onclick="toggleThemeGlobal()" title="Toggle Theme">
+        <i data-lucide="sun"></i>
+      </button>
+      <button class="dash-icon-btn danger" onclick="logoutStudent()" title="Sign Out">
+        <i data-lucide="log-out"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dashboard Scrollable Body -->
+  <div class="dash-body-scroll">
+
+    <!-- DIGITAL STUDENT PASS HERO CARD -->
+    <section class="dash-card-id-hero" onclick="openStudentProfileModal()" title="Tap to view full QR ID Pass">
+      <div class="id-hero-ambient-shimmer"></div>
+      
+      <div class="id-hero-top-row">
+        <div class="id-hero-inst-block">
+          <span class="id-hero-inst-name">ANJUMAN-I-ISLAM'S KALSEKAR TECHNICAL CAMPUS</span>
+          <span class="id-hero-badge-tag"><i data-lucide="shield-check"></i> DIGITAL STUDENT PASS</span>
+        </div>
+        <div class="id-hero-qr-indicator">
+          <i data-lucide="qr-code"></i>
+          <span>View Pass</span>
+        </div>
+      </div>
+
+      <div class="id-hero-profile-row">
+        <div class="id-hero-avatar-box" id="dash-id-avatar">FK</div>
+        <div class="id-hero-info">
+          <h3 class="id-hero-student-name" id="dash-id-fullname">Fardeen Khan</h3>
+          <div class="id-hero-tags">
+            <span class="id-tag-roll" id="dash-id-roll">22AIML042</span>
+            <span class="id-tag-year" id="dash-id-year">TE • Sem 6</span>
+          </div>
+          <p class="id-hero-dept" id="dash-id-branch">Artificial Intelligence &amp; Machine Learning</p>
+        </div>
+      </div>
+
+      <!-- Quick Batch Switcher in Hero -->
+      <div class="id-hero-batch-section" onclick="event.stopPropagation()">
+        <span class="batch-switch-label"><i data-lucide="layers"></i> Practical Batch:</span>
+        <div class="batch-chips-wrap">
+          <button type="button" class="dash-chip-btn active" id="dash-chip-B1" onclick="switchDashboardBatch('B1')">Batch B1</button>
+          <button type="button" class="dash-chip-btn" id="dash-chip-B2" onclick="switchDashboardBatch('B2')">Batch B2</button>
+          <button type="button" class="dash-chip-btn" id="dash-chip-B3" onclick="switchDashboardBatch('B3')">Batch B3</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE NEXT LECTURE / ACTIVE CLASS HERO CARD -->
+    <section class="dash-lecture-card" id="dash-lecture-hero">
+      <div class="dash-lecture-header">
+        <div class="dash-lr-badge happening" id="dash-lr-status-badge">
+          <span class="dash-lr-dot"></span>
+          <span id="dash-lr-badge-text">NEXT LECTURE</span>
+        </div>
+        <span class="dash-lr-countdown" id="dash-lr-countdown">Loading schedule...</span>
+      </div>
+
+      <div class="dash-lecture-body">
+        <h2 class="dash-lr-title" id="dash-lr-title">Deep Learning Lab</h2>
+        <div class="dash-lr-meta-grid">
+          <div class="dash-meta-item"><i data-lucide="clock"></i> <span id="dash-lr-time">10:15 - 12:15</span></div>
+          <div class="dash-meta-item"><i data-lucide="user"></i> <span id="dash-lr-faculty">Prof. Vrushali Thakur</span></div>
+          <div class="dash-meta-item room-item" id="dash-lr-room-item">
+            <i data-lucide="map-pin"></i> <span id="dash-lr-room">DE LAB-B402 (3rd Floor)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-lecture-footer">
+        <button type="button" class="dash-nav-cta-btn" id="dash-lr-nav-btn" onclick="navigateFromDashboardToCurrentClass()">
+          <i data-lucide="navigation"></i>
+          <span>Navigate to Classroom on Map</span>
+          <i data-lucide="arrow-right" class="cta-arrow"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         DEDICATED SECTION: ROUTE PLANNER & SEARCH (Direct Link to Route/Search Panel)
+    ====================================================== -->
+    <section class="dash-section dash-route-planner-section">
+      <div class="dash-section-header">
+        <h3><i data-lucide="route"></i> Navigation &amp; Route Planner</h3>
+        <span class="section-sub-tip">Turn-by-Turn</span>
+      </div>
+
+      <div class="dash-route-planner-card" onclick="openRoutePlanner()" title="Open Navigation &amp; Room Search Panel">
+        <div class="dash-route-card-glow"></div>
+        <div class="dash-route-header-row">
+          <div class="dash-route-badge">
+            <i data-lucide="compass"></i>
+            <span>CUSTOM ROUTE SEARCH</span>
+          </div>
+          <span class="dash-route-open-tag">
+            <span>Open Planner</span>
+            <i data-lucide="chevron-right"></i>
+          </span>
+        </div>
+
+        <div class="dash-route-body">
+          <div class="dash-route-icon-circle">
+            <i data-lucide="navigation-2"></i>
+          </div>
+          <div class="dash-route-info">
+            <h4>Find Classroom &amp; Plan Route</h4>
+            <p>Search any classroom, lab, or office in B-Block. Set custom Start &amp; Destination and get step-by-step directions with elevator routing.</p>
+          </div>
+        </div>
+
+        <div class="dash-route-preview-bar">
+          <div class="route-preview-chip start">
+            <i data-lucide="map-pin"></i>
+            <span>From: Entrance / Current Room</span>
+          </div>
+          <i data-lucide="arrow-right" class="route-preview-arrow"></i>
+          <div class="route-preview-chip end">
+            <i data-lucide="map-pin"></i>
+            <span>To: Any Classroom / Lab</span>
+          </div>
+        </div>
+
+        <div class="dash-route-footer">
+          <button type="button" class="dash-route-action-btn" onclick="openRoutePlanner(); event.stopPropagation();">
+            <i data-lucide="route"></i>
+            <span>Open Navigation &amp; Search Panel</span>
+            <i data-lucide="arrow-right" class="cta-arrow"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPUS LAUNCHPAD ACTION GRID -->
+    <section class="dash-section">
+      <div class="dash-section-header">
+        <h3><i data-lucide="layout-grid"></i> Campus Launchpad</h3>
+        <span class="section-sub-tip">5 Quick Services</span>
+      </div>
+      
+      <div class="dash-launchpad-grid">
+        <div class="dash-launch-card route-card" onclick="openRoutePlanner()">
+          <div class="launch-icon-circle indigo"><i data-lucide="route"></i></div>
+          <div class="launch-info">
+            <h4>Route Planner</h4>
+            <p>Custom Start &bull; Destination Search</p>
+          </div>
+          <i data-lucide="chevron-right" class="launch-arrow"></i>
+        </div>
+
+        <div class="dash-launch-card map-card" onclick="openIndoorMap()">
+          <div class="launch-icon-circle blue"><i data-lucide="map"></i></div>
+          <div class="launch-info">
+            <h4>Explore Indoor Map</h4>
+            <p>4 Floors &bull; 60+ Classrooms &bull; A* Routing</p>
+          </div>
+          <i data-lucide="chevron-right" class="launch-arrow"></i>
+        </div>
+
+        <div class="dash-launch-card tt-card" onclick="openTimetableModal()">
+          <div class="launch-icon-circle purple"><i data-lucide="calendar"></i></div>
+          <div class="launch-info">
+            <h4>Weekly Timetable</h4>
+            <p>Lectures, practicals &amp; MDM schedule</p>
+          </div>
+          <i data-lucide="chevron-right" class="launch-arrow"></i>
+        </div>
+
+        <div class="dash-launch-card qr-card" onclick="openQRScannerFromDashboard()">
+          <div class="launch-icon-circle green"><i data-lucide="scan-line"></i></div>
+          <div class="launch-info">
+            <h4>Scan Room QR</h4>
+            <p>Instant camera anchor inside B-Block</p>
+          </div>
+          <i data-lucide="chevron-right" class="launch-arrow"></i>
+        </div>
+
+        <div class="dash-launch-card pdr-card" onclick="startPDRFromDashboard()">
+          <div class="launch-icon-circle amber"><i data-lucide="footprints"></i></div>
+          <div class="launch-info">
+            <h4>Step Tracker (PDR)</h4>
+            <p>Live pedometer &amp; compass heading</p>
+          </div>
+          <i data-lucide="chevron-right" class="launch-arrow"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- TODAY'S SCHEDULE TIMELINE -->
+    <section class="dash-section">
+      <div class="dash-section-header">
+        <h3><i data-lucide="clock-4"></i> Today's Schedule</h3>
+        <span class="dash-day-badge" id="dash-schedule-day-label">Wednesday</span>
+      </div>
+
+      <div class="dash-schedule-list" id="dash-schedule-list">
+        <!-- Injected dynamically by auth.js -->
+      </div>
+    </section>
+
+    <!-- FREQUENT CAMPUS DESTINATIONS -->
+    <section class="dash-section">
+      <div class="dash-section-header">
+        <h3><i data-lucide="compass"></i> Quick Destinations</h3>
+        <span class="section-sub-tip">1-Tap Routing</span>
+      </div>
+
+      <div class="dash-destinations-scroll">
+        <button type="button" class="dash-dest-chip" onclick="quickRouteToRoom('AIML LAB-B401', 3)">
+          <i data-lucide="cpu"></i> CSE AIML Lab (B-401)
+        </button>
+        <button type="button" class="dash-dest-chip" onclick="quickRouteToRoom('LH-B409', 3)">
+          <i data-lucide="presentation"></i> Seminar Hall B-409
+        </button>
+        <button type="button" class="dash-dest-chip" onclick="quickRouteToRoom('PR LAB-B207', 1)">
+          <i data-lucide="drafting-compass"></i> Civil Project Lab (B-207)
+        </button>
+        <button type="button" class="dash-dest-chip" onclick="quickRouteToRoom('SP LAB-B311', 2)">
+          <i data-lucide="microchip"></i> ECS Signal Lab (B-311)
+        </button>
+        <button type="button" class="dash-dest-chip" onclick="quickRouteToRoom('MECH LAB-B114', 0)">
+          <i data-lucide="wrench"></i> SOM / Mech Lab (B-114)
+        </button>
+        <button type="button" class="dash-dest-chip" onclick="quickRouteToRoom('GF-ENT', 0)">
+          <i data-lucide="log-in"></i> Main Entrance / Foyer
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- PERSISTENT BOTTOM NAVIGATION BAR -->
+  <nav class="dash-bottom-nav">
+    <button type="button" class="bottom-nav-tab active" id="bnav-dash" onclick="switchToAppTab('dashboard')">
+      <i data-lucide="layout-dashboard"></i>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" class="bottom-nav-tab" id="bnav-route" onclick="switchToAppTab('route')">
+      <i data-lucide="route"></i>
+      <span>Route</span>
+    </button>
+    <button type="button" class="bottom-nav-tab" id="bnav-map" onclick="switchToAppTab('map')">
+      <i data-lucide="map"></i>
+      <span>Map</span>
+    </button>
+    <button type="button" class="bottom-nav-tab" id="bnav-tt" onclick="switchToAppTab('timetable')">
+      <i data-lucide="calendar"></i>
+      <span>Timetable</span>
+    </button>
+    <button type="button" class="bottom-nav-tab" id="bnav-id" onclick="switchToAppTab('idcard')">
+      <i data-lucide="id-card"></i>
+      <span>Student ID</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ======================================================
+     APP SHELL (Screen 2 & Navigation Engine)
+====================================================== -->
+<div class="app-shell" id="app-shell" style="display: none;">
+
+  <!-- ---- SIDEBAR (desktop) ---- -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand" onclick="openStudentDashboard()" title="Go to Student Dashboard">
+        <div class="brand-icon" id="brand-logo-container">
+          <img src="logo.png" alt="IndoorNav Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-title" id="header-student-name">IndoorNav</span>
+          <span class="brand-sub" id="header-student-sub"><i data-lucide="user-check"></i> Student Login</span>
+        </div>
+      </div>
+
+      <!-- Top-right actions -->
+      <div class="header-actions">
+        <!-- Return to Student Dashboard -->
+        <button class="icon-btn" id="header-dash-btn" onclick="openStudentDashboard()" title="Return to Student Dashboard">
+          <i data-lucide="layout-dashboard"></i>
+        </button>
+        <!-- Student Login / Profile -->
+        <button class="icon-btn" id="student-login-btn" onclick="openStudentProfileModal()" title="Student Login &amp; Profile">
+          <i data-lucide="user"></i>
+        </button>
+        <!-- Timetable & Lecture reminder -->
+        <button class="icon-btn" id="timetable-toggle-btn" onclick="openTimetableModal()" title="View Timetable &amp; Lecture Schedule">
+          <i data-lucide="calendar"></i>
+        </button>
+        <!-- PDR live tracking -->
+        <button class="icon-btn" id="pdr-toggle-btn" onclick="startPDR()" title="Start Live Tracking">
+          <i data-lucide="radio"></i>
+        </button>
+        <!-- QR scanner -->
+        <button class="icon-btn" onclick="openQRScanner()" title="Scan QR Code">
+          <i data-lucide="scan-line"></i>
+        </button>
+        <!-- Generate All QRs -->
+        <button class="icon-btn" onclick="generateAllQRCodes()" title="Generate All QR Codes">
+          <i data-lucide="qr-code"></i>
+        </button>
+        <!-- Theme toggle -->
+        <button class="icon-btn" id="theme-toggle" title="Toggle Theme">
+          <i data-lucide="sun" id="theme-icon"></i>
+      </div>
+    </div>
+
+    <!-- PDR status badge -->
+    <div class="pdr-status-badge" id="pdr-status-badge" style="display:none;">
+      <i data-lucide="activity"></i>
+      <span id="pdr-step-count">0 steps</span>
+      <span id="pdr-heading">N</span>
+    </div>
+
+    <!-- Layout selector -->
+    <div class="sidebar-section">
+      <label class="section-label"><i data-lucide="layers"></i> Building</label>
+      <div class="control-row">
+        <select class="select-control" id="layout-select">
+          <option value="presets/college.json">B Block — Engineering</option>
+          <option value="presets/hospital.json">Hospital</option>
+          <option value="presets/mall.json">Shopping Mall</option>
+        </select>
+        <label class="icon-btn upload-label" title="Upload custom JSON">
+          <i data-lucide="upload"></i>
+          <input type="file" id="layout-upload" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Smart Lecture Reminder Card -->
+    <div class="sidebar-section lecture-section" id="sidebar-lecture-section">
+      <div class="lecture-card" id="lecture-reminder-card">
+        <div class="lr-header">
+          <span class="lr-badge upcoming" id="lr-status-badge"><i data-lucide="clock"></i> NEXT LECTURE</span>
+          <button class="icon-btn-subtle" onclick="openTimetableModal()" title="Open Full Timetable">
+            <i data-lucide="calendar"></i>
+          </button>
+        </div>
+        <h4 class="lr-title" id="lr-title">Loading schedule...</h4>
+        <p class="lr-subtitle" id="lr-subtitle">TE AIML — B Block</p>
+        <div class="lr-meta">
+          <div class="lr-meta-item"><i data-lucide="clock"></i> <span id="lr-time">—</span></div>
+          <span class="lr-room-badge" id="lr-room-badge">—</span>
+        </div>
+        <div class="lr-footer">
+          <span class="lr-countdown" id="lr-countdown">—</span>
+          <button class="btn-xs btn-primary lr-nav-btn" id="lr-nav-btn" style="display:none;">
+            <i data-lucide="navigation"></i> Navigate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Route input -->
+    <div class="sidebar-section nav-section">
+      <label class="section-label"><i data-lucide="route"></i> Navigate</label>
+      <div class="nav-inputs">
+        <div class="input-group">
+          <i data-lucide="map-pin" class="input-icon green"></i>
+          <input type="text" id="start-input" class="nav-input" placeholder="From…" autocomplete="off" />
+          <button type="button" class="input-action-btn" onclick="openQRScanner()" title="Scan QR Code to set Start">
+            <i data-lucide="scan-line"></i>
+          </button>
+          <div class="suggestions-box" id="start-suggestions"></div>
+        </div>
+        <button class="swap-btn" onclick="swapPoints()" title="Swap">
+          <i data-lucide="arrow-up-down"></i>
+        </button>
+        <div class="input-group">
+          <i data-lucide="map-pin" class="input-icon red"></i>
+          <input type="text" id="end-input" class="nav-input" placeholder="To…" autocomplete="off" />
+          <div class="suggestions-box" id="end-suggestions"></div>
+        </div>
+      </div>
+
+      <div class="nav-options">
+        <label class="toggle-label">
+          <input type="checkbox" id="stairs-toggle" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span>Wheelchair / Avoid Stairs</span>
+        </label>
+      </div>
+
+      <button class="btn-primary" onclick="calculateRoute()">
+        <i data-lucide="send"></i> Get Directions
+      </button>
+      <button class="btn-ghost" onclick="resetNav()">
+        <i data-lucide="x-circle"></i> Clear Route
+      </button>
+    </div>
+
+    <!-- Floor alert banner -->
+    <div class="floor-alert-banner" id="floor-alert-banner" style="display:none;">
+      <i data-lucide="alert-circle"></i>
+      <span id="floor-alert-text"></span>
+      <button class="btn-xs" id="floor-alert-btn">Go</button>
+    </div>
+
+    <!-- Directions panel -->
+    <div class="directions-wrapper">
+      <div class="empty-directions" id="empty-directions">
+        <i data-lucide="map"></i>
+        <p>Enter start &amp; destination to get step-by-step directions.</p>
+      </div>
+
+      <div class="directions-panel" id="directions-panel" style="display:none;">
+        <div class="dir-header">
+          <span class="dir-title"><i data-lucide="navigation-2"></i> Route</span>
+          <span class="dist-summary" id="dist-summary">—</span>
+        </div>
+        <div class="directions-list" id="directions-list"></div>
+        <div class="dir-actions">
+          <button class="btn-primary" id="start-nav-btn" onclick="startNavigation()">
+            <i data-lucide="navigation"></i> Start Simulation
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ---- MAP AREA ---- -->
+  <main class="map-area">
+
+    <!-- Top floor switcher and back button bar -->
+    <div class="map-top-bar">
+      <button class="icon-btn" id="back-to-dash-btn" onclick="openStudentDashboard()" title="Back to Student Dashboard">
+        <i data-lucide="layout-dashboard"></i>
+      </button>
+      <button class="icon-btn" id="back-to-search-btn" title="Back to Search">
+        <i data-lucide="arrow-left"></i>
+      </button>
+      <div class="floor-switcher" id="map-floor-switcher"><!-- dynamically injected by app.js --></div>
+    </div>
+
+    <!-- Map controls -->
+    <div class="map-controls">
+      <button class="map-ctrl-btn" id="zoom-in" title="Zoom in"><i data-lucide="plus"></i></button>
+      <button class="map-ctrl-btn" id="zoom-out" title="Zoom out"><i data-lucide="minus"></i></button>
+      <button class="map-ctrl-btn" id="zoom-reset" title="Reset view"><i data-lucide="maximize-2"></i></button>
+    </div>
+
+    <!-- Main SVG canvas -->
+    <svg
+      id="campus-map-svg"
+      class="map-svg"
+      viewBox="0 0 1000 600"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <g id="map-transform-group"></g>
+    </svg>
+
+    <!-- Room detail card -->
+    <div class="room-detail-card" id="room-detail-card" style="display:none;">
+      <div class="detail-card-header">
+        <span class="detail-type lab" id="detail-type-badge">lab</span>
+        <button class="close-btn" onclick="closeDetailCard()"><i data-lucide="x"></i></button>
+      </div>
+      <h3 class="detail-room-name" id="detail-room-name">Room Name</h3>
+      <p class="detail-room-desc" id="detail-room-desc">Description goes here.</p>
+      <div class="detail-meta">
+        <div class="meta-row" id="detail-occupant-row">
+          <i data-lucide="user"></i><span>—</span>
+        </div>
+        <div class="meta-row" id="detail-hours-row">
+          <i data-lucide="clock"></i><span>Hours: —</span>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-xs btn-green" onclick="setAsStart()"><i data-lucide="play"></i> From Here</button>
+        <button class="btn-xs btn-blue" onclick="setAsEnd()"><i data-lucide="map-pin"></i> Navigate Here</button>
+        <button class="btn-xs btn-purple" onclick="setUserPositionFromSelected()"><i data-lucide="crosshair"></i> I'm Here</button>
+        <button class="btn-xs btn-amber" onclick="showQRCodeForSelected()"><i data-lucide="qr-code"></i> QR Code</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+
+<!-- ======================================================
+     SINGLE QR CODE MODAL
+====================================================== -->
+<div class="modal-overlay" id="qr-modal" style="display:none;" onclick="if(event.target===this)closeQRModal()">
+  <div class="modal-box qr-modal-box">
+    <div class="modal-header">
+      <h3 id="qr-room-name">Room QR Code</h3>
+      <button class="close-btn" onclick="closeQRModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="qr-code-container" id="qr-code-container"></div>
+    <p class="qr-url-text" id="qr-url-text"></p>
+    <p class="qr-hint">Scan with phone camera to jump directly to this room on the map.</p>
+  </div>
+</div>
+
+<!-- ======================================================
+     ALL QR CODES MODAL
+====================================================== -->
+<div class="modal-overlay" id="qr-all-modal" style="display:none;" onclick="if(event.target===this)closeAllQRModal()">
+  <div class="modal-box qr-all-modal-box">
+    <div class="modal-header">
+      <h3>All Room QR Codes</h3>
+      <div class="modal-header-actions">
+        <button class="btn-xs btn-blue" onclick="window.print()" title="Print all QR codes">
+          <i data-lucide="printer"></i> Print
+        </button>
+        <button class="close-btn" onclick="closeAllQRModal()"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <div class="qr-all-grid" id="qr-all-grid"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     QR SCANNER OVERLAY
+====================================================== -->
+<div class="scanner-overlay" id="qr-scanner-overlay" style="display:none;">
+  <div class="scanner-box">
+    <div class="scanner-header">
+      <h3><i data-lucide="scan-line"></i> Scan Room QR</h3>
+      <button class="close-btn" onclick="closeQRScanner()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="scanner-viewport">
+      <video id="qr-video" playsinline autoplay muted></video>
+      <canvas id="qr-canvas" style="display:none;"></canvas>
+      <div class="scanner-reticle">
+        <div class="reticle-corner tl"></div>
+        <div class="reticle-corner tr"></div>
+        <div class="reticle-corner bl"></div>
+        <div class="reticle-corner br"></div>
+      </div>
+    </div>
+    <p class="scanner-hint">Point your camera at a room QR code to set your location.</p>
+  </div>
+</div>
+
+<!-- ======================================================
+     STUDENT LOGIN MODAL
+====================================================== -->
+<div class="modal-overlay" id="student-login-modal" style="display:none;" onclick="if(event.target===this)closeStudentLoginModal()">
+  <div class="modal-box student-login-box">
+    <div class="modal-header login-header-gradient">
+      <div class="login-brand-wrapper">
+        <img src="logo.png" alt="IndoorNav" class="login-logo-img" />
+        <div>
+          <h3 id="login-modal-title">Student Portal Login</h3>
+          <p class="login-subtitle" id="login-modal-sub">Personalized campus navigation &amp; timetable alerts</p>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeStudentLoginModal()"><i data-lucide="x"></i></button>
+    </div>
+
+    <form class="student-form" onsubmit="return handleStudentLoginSubmit(event)">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="login-name"><i data-lucide="user"></i> Full Student Name</label>
+          <input type="text" id="login-name" class="styled-input" placeholder="e.g. Fardeen Khan" required autocomplete="name" />
+        </div>
+      </div>
+
+      <div class="form-row two-col">
+        <div class="form-group">
+          <label for="login-roll"><i data-lucide="hash"></i> Roll Number / PRN</label>
+          <input type="text" id="login-roll" class="styled-input" placeholder="e.g. 22AIML042" required autocomplete="off" style="text-transform: uppercase;" />
+        </div>
+        <div class="form-group">
+          <label for="login-year"><i data-lucide="graduation-cap"></i> Academic Year</label>
+          <select id="login-year" class="styled-input">
+            <option value="TE" selected>Third Year (TE)</option>
+            <option value="BE">Final Year (BE)</option>
+            <option value="SE">Second Year (SE)</option>
+            <option value="FE">First Year (FE)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="login-branch"><i data-lucide="building"></i> Branch / Department</label>
+          <select id="login-branch" class="styled-input">
+            <option value="AIML" selected>Artificial Intelligence &amp; Machine Learning (AIML)</option>
+            <option value="COMP">Computer Engineering (COMP)</option>
+            <option value="ECS">Electronics &amp; Computer Science (ECS)</option>
+            <option value="CIVIL">Civil Engineering (CIVIL)</option>
+            <option value="MECH">Mechanical Engineering (MECH)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row two-col">
+        <div class="form-group">
+          <label for="login-batch"><i data-lucide="users"></i> Practical Batch</label>
+          <select id="login-batch" class="styled-input">
+            <option value="B1" selected>Batch 1 (B1)</option>
+            <option value="B2">Batch 2 (B2)</option>
+            <option value="B3">Batch 3 (B3)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="login-mdm"><i data-lucide="book-marked"></i> MDM / Elective Group</label>
+          <select id="login-mdm" class="styled-input">
+            <option value="MDM1" selected>MDM 1 (CR B-301)</option>
+            <option value="MDM2">MDM 2 (CR B-302)</option>
+            <option value="MDM3">MDM 3 (CR B-308)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary login-btn" id="login-submit-btn">
+          <i data-lucide="log-in"></i> Sign In to Campus
+        </button>
+      </div>
+
+      <div class="login-footer-helpers">
+        <button type="button" class="btn-text-action" onclick="quickAutoFillDemoStudent()">
+          <i data-lucide="sparkles"></i> Quick Auto-Fill Demo
+        </button>
+        <button type="button" class="btn-text-action guest" onclick="continueAsGuest()">
+          <i data-lucide="arrow-right"></i> Guest Mode
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================
+     DIGITAL STUDENT ID CARD & PROFILE MODAL
+====================================================== -->
+<div class="modal-overlay" id="student-profile-modal" style="display:none;" onclick="if(event.target===this)closeStudentProfileModal()">
+  <div class="modal-box student-id-card-box">
+    <div class="modal-header">
+      <h3><i data-lucide="id-card"></i> Digital Student Pass</h3>
+      <button class="close-btn" onclick="closeStudentProfileModal()"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="id-card-container">
+      <div class="id-card-header-bar">
+        <span class="inst-tag">ANJUMAN-I-ISLAM'S KALSEKAR TECHNICAL CAMPUS</span>
+      </div>
+
+      <div class="id-card-body">
+        <div class="id-avatar-circle" id="id-card-initials">FK</div>
+        <div class="id-details">
+          <h3 class="id-student-name" id="id-card-name">Student Name</h3>
+          <p class="id-roll-number" id="id-card-roll">ROLL NO</p>
+          <div class="id-meta-tag" id="id-card-branch">AIML Department</div>
+          <div class="id-meta-sub" id="id-card-year">TE • Semester 6</div>
+          <div class="id-batch-badge" id="id-card-batch">Batch B1 (MDM 1)</div>
+        </div>
+        <div class="id-card-qr-box" id="id-card-qr"></div>
+      </div>
+
+      <div class="id-batch-quick-switch">
+        <span class="quick-switch-label">Switch Current Batch:</span>
+        <div class="id-batch-chips">
+          <button class="id-batch-chip" data-batch="B1" onclick="switchStudentBatch('B1')">B1</button>
+          <button class="id-batch-chip" data-batch="B2" onclick="switchStudentBatch('B2')">B2</button>
+          <button class="id-batch-chip" data-batch="B3" onclick="switchStudentBatch('B3')">B3</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="id-card-actions">
+      <button class="btn-ghost" onclick="closeStudentProfileModal(); openStudentLoginModal(true);">
+        <i data-lucide="edit-3"></i> Edit Details
+      </button>
+      <button class="btn-ghost danger" onclick="logoutStudent()">
+        <i data-lucide="log-out"></i> Log Out
+      </button>
+<!-- ======================================================
+     PICKUP LOCATION PROMPT MODAL
+====================================================== -->
+<div class="modal-overlay" id="pickup-location-modal" style="display:none;" onclick="if(event.target===this)closePickupModal()">
+  <div class="modal-box pickup-modal-box">
+    <div class="modal-header pickup-header-gradient">
+      <div class="pickup-header-titles">
+        <h3><i data-lucide="navigation"></i> Start Classroom Route</h3>
+        <p class="pickup-header-subtitle">Where are you currently located?</p>
+      </div>
+      <button class="close-btn" onclick="closePickupModal()"><i data-lucide="x"></i></button>
+    </div>
+
+    <!-- Target Destination Preview Banner -->
+    <div class="pickup-target-banner">
+      <div class="target-flag-icon"><i data-lucide="map-pin"></i></div>
+      <div class="target-details">
+        <span class="target-label">DESTINATION CLASSROOM</span>
+        <h4 class="target-name" id="pickup-modal-dest-name">DE LAB-B402 (CSE AIML)</h4>
+        <span class="target-floor" id="pickup-modal-dest-floor"><i data-lucide="layers"></i> 3rd Floor &bull; Room B-402</span>
+      </div>
+    </div>
+
+    <form class="pickup-form" onsubmit="return handlePickupSubmit(event)">
+      <div class="form-group">
+        <label class="pickup-label" for="pickup-input">
+          <i data-lucide="crosshair"></i> Current Pickup / Starting Location:
+        </label>
+        <div class="pickup-input-wrap">
+          <input
+            type="text"
+            id="pickup-input"
+            class="styled-input pickup-field"
+            placeholder="e.g. Entrance Foyer, B-101, B-201, Lift..."
+            required
+            autocomplete="off"
+          />
+          <button type="button" class="btn-scan-qr-pickup" onclick="openQRScannerForPickup()" title="Scan Room QR Code">
+            <i data-lucide="scan-line"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Starting Location Chips -->
+      <div class="pickup-quick-chips-section">
+        <span class="quick-chips-title"><i data-lucide="sparkles"></i> Quick Select Starting Point:</span>
+        <div class="pickup-chips-grid">
+          <button type="button" class="pickup-chip" onclick="selectPickupChip('Entrance Foyer (Ground Floor)', 'GF-ENT', 0)">
+            🏛️ Main Entrance (GF)
+          </button>
+          <button type="button" class="pickup-chip" onclick="selectPickupChip('Machine Shop (B-102)', 'B-102', 0)">
+            ⚙️ Machine Shop (B-102)
+          </button>
+          <button type="button" class="pickup-chip" onclick="selectPickupChip('Classroom B-201', 'B-201', 1)">
+            📚 Classroom B-201 (1F)
+          </button>
+          <button type="button" class="pickup-chip" onclick="selectPickupChip('Civil HOD Office', 'CIVIL-HOD', 1)">
+            🏢 Civil HOD (1F)
+          </button>
+          <button type="button" class="pickup-chip" onclick="selectPickupChip('Classroom B-316', 'B-316', 2)">
+            🎓 Classroom B-316 (2F)
+          </button>
+          <button type="button" class="pickup-chip" onclick="selectPickupChip('Ground Floor Lift (E1)', '0_E1', 0)">
+            🛗 Ground Lift (E1)
+          </button>
+        </div>
+      </div>
+
+      <!-- Wheelchair / Avoid Stairs toggle -->
+      <div class="pickup-options-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="pickup-stairs-toggle" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span>Wheelchair / Avoid Stairs (Elevator only)</span>
+        </label>
+      </div>
+
+      <div class="pickup-modal-actions">
+        <button type="button" class="btn-ghost" onclick="closePickupModal()">Cancel</button>
+        <button type="submit" class="btn-primary pickup-submit-btn" id="pickup-confirm-btn">
+          <span><i data-lucide="navigation"></i> Start Navigation</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================
+     TOAST NOTIFICATION
+====================================================== -->
+<div class="toast-msg" id="toast-alert">
+  <i data-lucide="info"></i>
+  <span>Notification</span>
+</div>
+
+<!-- ======================================================
+     SCRIPTS
+====================================================== -->
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+<script src="timetable.js"></script>
+<script src="auth.js"></script>
+
+</body>
+</html>

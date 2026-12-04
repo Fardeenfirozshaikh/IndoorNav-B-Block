@@ -1,0 +1,57 @@
+{
+  "buildingName": "City General Hospital",
+  "dimensions": { "width": 800, "height": 500 },
+  "floors": [
+    { "id": 0, "name": "Ground Floor (Emergency & Pharmacy)" },
+    { "id": 1, "name": "First Floor (OPD & Diagnostic Labs)" },
+    { "id": 2, "name": "Second Floor (ICU & Wards)" }
+  ],
+  "rooms": [
+    { "id": "H_EMERGENCY", "name": "Emergency Room (ER)", "type": "lab", "floor": 0, "x": 50, "y": 300, "w": 200, "h": 150, "door": { "x": 200, "y": 300, "targetNode": "C_WEST" }, "desc": "24/7 Trauma and emergency care. Walk-in and ambulance arrivals.", "contact": "ER Desk: Ext 911", "hours": "24/7" },
+    { "id": "H_RECEPTION", "name": "Central Lobby & Registration", "type": "amenity", "floor": 0, "x": 300, "y": 120, "w": 100, "h": 60, "door": { "x": 350, "y": 180, "targetNode": "C_MID" }, "desc": "Patient registration, billing department, visitor pass desk.", "contact": "Receptionist: Alice", "hours": "06:00 AM - 10:00 PM" },
+    { "id": "H_PHARMACY", "name": "Central Pharmacy", "type": "office", "floor": 0, "x": 250, "y": 300, "w": 120, "h": 100, "door": { "x": 300, "y": 300, "targetNode": "C_MID" }, "desc": "Inpatient and outpatient prescription pickup. Free drug consultation.", "contact": "Pharmacist: Dr. James", "hours": "24/7" },
+    { "id": "H_RESTROOM_0", "name": "Restrooms (GF)", "type": "amenity", "floor": 0, "x": 50, "y": 50, "w": 80, "h": 100, "door": { "x": 130, "y": 100, "targetNode": "C_WEST" }, "desc": "Accessible restrooms with emergency call buttons.", "contact": "Maintenance", "hours": "24/7" },
+    { "id": "H_TRIAGE", "name": "Triage & Quick Assessment", "type": "lab", "floor": 0, "x": 450, "y": 50, "w": 300, "h": 140, "door": { "x": 500, "y": 190, "targetNode": "C_EAST" }, "desc": "Vitals checking, patient sorting, and initial medical assessment.", "contact": "Nurse Station A", "hours": "24/7" },
+    
+    { "id": "H_OPD_1", "name": "General OPD Clinic", "type": "office", "floor": 1, "x": 50, "y": 300, "w": 200, "h": 150, "door": { "x": 200, "y": 300, "targetNode": "C_WEST" }, "desc": "Outpatient consulting room for general medicine, checkups, and prescriptions.", "contact": "Dr. Sarah Paul", "hours": "09:00 AM - 05:00 PM" },
+    { "id": "H_DENTAL", "name": "Dental & Maxillofacial Lab", "type": "lab", "floor": 1, "x": 250, "y": 300, "w": 120, "h": 100, "door": { "x": 300, "y": 300, "targetNode": "C_MID" }, "desc": "Root canals, dental implants, teeth cleaning, and orthodontic services.", "contact": "Dr. Keith (Dentist)", "hours": "09:00 AM - 06:00 PM" },
+    { "id": "H_LABS", "name": "Pathology & Radiology Labs", "type": "lab", "floor": 1, "x": 450, "y": 50, "w": 300, "h": 140, "door": { "x": 500, "y": 190, "targetNode": "C_EAST" }, "desc": "Blood test collection, X-Ray, MRI scans, CT scans, and lab reports.", "contact": "Chief Pathologist", "hours": "08:00 AM - 08:00 PM" },
+    { "id": "H_RESTROOM_1", "name": "Restrooms (1F)", "type": "amenity", "floor": 1, "x": 50, "y": 50, "w": 80, "h": 100, "door": { "x": 130, "y": 100, "targetNode": "C_WEST" }, "desc": "Standard public restrooms.", "contact": "Maintenance", "hours": "24/7" },
+    { "id": "H_PHYSIO", "name": "Physiotherapy Rehab Center", "type": "classroom", "floor": 1, "x": 300, "y": 120, "w": 100, "h": 60, "door": { "x": 350, "y": 180, "targetNode": "C_MID" }, "desc": "Physical therapy, stroke rehabilitation, athletic training, and massage therapy.", "contact": "Therapist: Mark", "hours": "08:00 AM - 04:00 PM" },
+    
+    { "id": "H_ICU", "name": "Intensive Care Unit (ICU)", "type": "lab", "floor": 2, "x": 50, "y": 300, "w": 200, "h": 150, "door": { "x": 200, "y": 300, "targetNode": "C_WEST" }, "desc": "Critical care unit for patients requiring constant monitoring. Strictly restricted entry.", "contact": "ICU Nurse Desk", "hours": "24/7" },
+    { "id": "H_WARD_A", "name": "General Ward A", "type": "classroom", "floor": 2, "x": 250, "y": 300, "w": 120, "h": 100, "door": { "x": 300, "y": 300, "targetNode": "C_MID" }, "desc": "Inpatient recovery ward with 8 beds. Visiting hours: 4 PM to 6 PM.", "contact": "Ward Sister", "hours": "Visiting: 16:00-18:00" },
+    { "id": "H_OT", "name": "Operation Theatre (OT)", "type": "lab", "floor": 2, "x": 450, "y": 50, "w": 300, "h": 140, "door": { "x": 500, "y": 190, "targetNode": "C_EAST" }, "desc": "Sterilized surgical theatres. Authorized surgical teams and staff only.", "contact": "OT Reception", "hours": "24/7" },
+    { "id": "H_RESTROOM_2", "name": "Restrooms (2F)", "type": "amenity", "floor": 2, "x": 50, "y": 50, "w": 80, "h": 100, "door": { "x": 130, "y": 100, "targetNode": "C_WEST" }, "desc": "Restrooms for inpatients and staff.", "contact": "Maintenance", "hours": "24/7" },
+    { "id": "H_DOCTORS", "name": "Doctors Duty Room", "type": "office", "floor": 2, "x": 300, "y": 120, "w": 100, "h": 60, "door": { "x": 350, "y": 180, "targetNode": "C_MID" }, "desc": "Rest lounge, medical library, and overnight stay room for resident doctors.", "contact": "Duty Doctor", "hours": "24/7" }
+  ],
+  "corridors": [
+    { "id": "C_WEST", "x": 150, "y": 250, "name": "West Hallway Corridor" },
+    { "id": "C_EAST", "x": 650, "y": 250, "name": "East Hallway Corridor" },
+    { "id": "C_MID", "x": 400, "y": 250, "name": "Central Hallway Corridor" },
+    { "id": "C_NORTH", "x": 400, "y": 100, "name": "North Hallway Corridor" },
+    { "id": "C_SOUTH", "x": 400, "y": 400, "name": "South Hallway Corridor" }
+  ],
+  "verticalConnectors": [
+    { "id": "ELEVATOR", "x": 100, "y": 250, "name": "Bed Stretcher Elevator", "type": "elevator" },
+    { "id": "STAIRS", "x": 700, "y": 250, "name": "Fire Escape Stairs", "type": "stairs" }
+  ],
+  "corridorEdges": [
+    { "u": "ELEVATOR", "v": "C_WEST", "weight": 50 },
+    { "u": "C_WEST", "v": "C_MID", "weight": 250 },
+    { "u": "C_MID", "v": "C_EAST", "weight": 250 },
+    { "u": "C_EAST", "v": "STAIRS", "weight": 50 },
+    { "u": "C_MID", "v": "C_NORTH", "weight": 150 },
+    { "u": "C_MID", "v": "C_SOUTH", "weight": 150 }
+  ],
+  "entranceNode": {
+    "id": "C_ENTRANCE",
+    "x": 400,
+    "y": 470,
+    "floor": 0,
+    "name": "Main Entrance Lobby",
+    "type": "entrance",
+    "connectTo": "C_SOUTH",
+    "weight": 70
+  }
+}

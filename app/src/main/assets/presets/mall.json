@@ -1,0 +1,52 @@
+{
+  "buildingName": "Grand Plaza Shopping Mall",
+  "dimensions": { "width": 800, "height": 500 },
+  "floors": [
+    { "id": 0, "name": "Ground Floor (Food & Hypermarket)" },
+    { "id": 1, "name": "First Floor (Fashion & Electronics)" }
+  ],
+  "rooms": [
+    { "id": "M_HYPERMARKET", "name": "Grand Bazar Hypermarket", "type": "shop", "floor": 0, "x": 50, "y": 300, "w": 200, "h": 150, "door": { "x": 200, "y": 300, "targetNode": "C_WEST" }, "desc": "Grocery, home goods, fresh vegetables, electronics, and daily essentials.", "contact": "Helpline: Ext 101", "hours": "09:00 AM - 10:30 PM" },
+    { "id": "M_FOODCOURT", "name": "Plaza Food Court", "type": "amenity", "floor": 0, "x": 450, "y": 50, "w": 300, "h": 140, "door": { "x": 500, "y": 190, "targetNode": "C_EAST" }, "desc": "Features multiple food outlets: burgers, pizza, tacos, and desserts. Seating capacity: 250.", "contact": "Food Court Manager", "hours": "10:00 AM - 11:00 PM" },
+    { "id": "M_COFFEE", "name": "Starbucks Coffee", "type": "shop", "floor": 0, "x": 250, "y": 300, "w": 120, "h": 100, "door": { "x": 300, "y": 300, "targetNode": "C_MID" }, "desc": "Premium coffee, espresso drinks, fresh pastries, and study desks.", "contact": "Store Manager: Clara", "hours": "07:00 AM - 10:00 PM" },
+    { "id": "M_RESTROOM_G", "name": "Restrooms & Baby Care (GF)", "type": "amenity", "floor": 0, "x": 50, "y": 50, "w": 80, "h": 100, "door": { "x": 130, "y": 100, "targetNode": "C_WEST" }, "desc": "Male, female, gender-neutral, and wheelchair-accessible restrooms with baby changing rooms.", "contact": "Janitorial Services", "hours": "24/7" },
+    { "id": "M_INFO", "name": "Information & Gift Card Center", "type": "amenity", "floor": 0, "x": 300, "y": 120, "w": 100, "h": 60, "door": { "x": 350, "y": 180, "targetNode": "C_MID" }, "desc": "Customer service, mall directories, missing item returns, and gift card purchases.", "contact": "Agent: Jessica Miller", "hours": "10:00 AM - 09:30 PM" },
+    
+    { "id": "M_FASHION_ZARA", "name": "Zara Fashion", "type": "shop", "floor": 1, "x": 50, "y": 300, "w": 200, "h": 150, "door": { "x": 200, "y": 300, "targetNode": "C_WEST" }, "desc": "Men, women, and kids fast-fashion clothing, bags, and shoes.", "contact": "Zara Retail Manager", "hours": "10:00 AM - 09:30 PM" },
+    { "id": "M_ELECTRONICS", "name": "BestBuy Electronics", "type": "shop", "floor": 1, "x": 450, "y": 50, "w": 300, "h": 140, "door": { "x": 500, "y": 190, "targetNode": "C_EAST" }, "desc": "Laptops, smartphones, audio systems, TVs, smart home equipment, and tech support.", "contact": "Geek Squad Desk", "hours": "10:00 AM - 09:00 PM" },
+    { "id": "M_BOOKS", "name": "Barnes & Noble Bookstore", "type": "shop", "floor": 1, "x": 250, "y": 300, "w": 120, "h": 100, "door": { "x": 300, "y": 300, "targetNode": "C_MID" }, "desc": "Fiction, textbooks, stationary, magazines, and Cafe corner.", "contact": "Store Manager: Robert", "hours": "09:00 AM - 10:00 PM" },
+    { "id": "M_RESTROOM_1", "name": "Restrooms (1F)", "type": "amenity", "floor": 1, "x": 50, "y": 50, "w": 80, "h": 100, "door": { "x": 130, "y": 100, "targetNode": "C_WEST" }, "desc": "Standard male and female restrooms.", "contact": "Janitorial Services", "hours": "24/7" },
+    { "id": "M_TOYS", "name": "The Toy Castle", "type": "shop", "floor": 1, "x": 300, "y": 120, "w": 100, "h": 60, "door": { "x": 350, "y": 180, "targetNode": "C_MID" }, "desc": "Action figures, board games, lego sets, and outdoor play items for kids.", "contact": "Store Assistant: Tommy", "hours": "10:00 AM - 09:00 PM" }
+  ],
+  "corridors": [
+    { "id": "C_WEST", "x": 150, "y": 250, "name": "West Wing Corridor" },
+    { "id": "C_EAST", "x": 650, "y": 250, "name": "East Wing Corridor" },
+    { "id": "C_MID", "x": 400, "y": 250, "name": "Central Walkway Corridor" },
+    { "id": "C_NORTH", "x": 400, "y": 100, "name": "North Walkway Corridor" },
+    { "id": "C_SOUTH", "x": 400, "y": 400, "name": "South Walkway Corridor" }
+  ],
+  "verticalConnectors": [
+    { "id": "ELEVATOR", "x": 100, "y": 250, "name": "Main Glass Elevator", "type": "elevator" },
+    { "id": "ESCALATOR_UP", "x": 700, "y": 210, "name": "Escalator (Going Up)", "type": "stairs" },
+    { "id": "ESCALATOR_DOWN", "x": 700, "y": 290, "name": "Escalator (Going Down)", "type": "stairs" }
+  ],
+  "corridorEdges": [
+    { "u": "ELEVATOR", "v": "C_WEST", "weight": 50 },
+    { "u": "C_WEST", "v": "C_MID", "weight": 250 },
+    { "u": "C_MID", "v": "C_EAST", "weight": 250 },
+    { "u": "C_EAST", "v": "ESCALATOR_UP", "weight": 60 },
+    { "u": "C_EAST", "v": "ESCALATOR_DOWN", "weight": 60 },
+    { "u": "C_MID", "v": "C_NORTH", "weight": 150 },
+    { "u": "C_MID", "v": "C_SOUTH", "weight": 150 }
+  ],
+  "entranceNode": {
+    "id": "C_ENTRANCE",
+    "x": 400,
+    "y": 470,
+    "floor": 0,
+    "name": "Mall Main Entrance",
+    "type": "entrance",
+    "connectTo": "C_SOUTH",
+    "weight": 70
+  }
+}
