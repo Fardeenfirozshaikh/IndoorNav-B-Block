@@ -123,20 +123,20 @@ Developed as an academic project with the aim of applying mobile application dev
 ### 1. Student Dashboard
 The main dashboard provides quick access to indoor navigation, route planning, and campus services.
 
-![Student Dashboard](docs/screenshots/dashboard.png)
+![Student Dashboard](docs/screenshots/dashboard.png.jpeg)
 
 ### 2. Indoor Navigation & Route Planner
 Allows students to select starting points and destinations and view navigation routes.
 
-![Navigation Planner](docs/screenshots/navigation.png)
+![Navigation Planner](docs/screenshots/navigation.png.jpeg)
 
 ### 3. Digital Floor Map
 Displays the building layout with rooms and facilities across different floors.
 
-![Digital Floor Map](docs/screenshots/floor-map.png)
+![Digital Floor Map](docs/screenshots/floor-map.png.jpeg)
 
 ### 4. Smart Lecture Timetable
 Displays lecture schedules, classroom information, and timetable reminders.
 
-![Smart Timetable](docs/screenshots/timetable.png)
+![Smart Timetable](docs/screenshots/timetable.png.jpeg)
 
