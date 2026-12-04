@@ -118,3 +118,25 @@ Developed as an academic project with the aim of applying mobile application dev
 ⭐ If you find this project interesting, consider giving this repository a star!
 
 **IndoorNav – Making Indoor Navigation Simpler.**
+## 📸 Application Screenshots
+
+### 1. Student Dashboard
+The main dashboard provides quick access to indoor navigation, route planning, and campus services.
+
+![Student Dashboard](docs/screenshots/dashboard.png)
+
+### 2. Indoor Navigation & Route Planner
+Allows students to select starting points and destinations and view navigation routes.
+
+![Navigation Planner](docs/screenshots/navigation.png)
+
+### 3. Digital Floor Map
+Displays the building layout with rooms and facilities across different floors.
+
+![Digital Floor Map](docs/screenshots/floor-map.png)
+
+### 4. Smart Lecture Timetable
+Displays lecture schedules, classroom information, and timetable reminders.
+
+![Smart Timetable](docs/screenshots/timetable.png)
+
